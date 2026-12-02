@@ -1,0 +1,27 @@
+# Install with:  pip install -r requirements.txt
+# PyTorch with CUDA (NVIDIA GPU, needed by the Prompt Guard cell that moves the model to 'cuda').
+# cu132 needs an NVIDIA driver with CUDA 13.2 or newer (see the top line of nvidia-smi).
+# On macOS or without a GPU pip falls back to the CPU build from PyPI.
+--extra-index-url https://download.pytorch.org/whl/cu132
+
+# Data and analysis
+numpy
+pandas
+pyarrow                    # backend for pd.read_parquet
+matplotlib
+scikit-learn
+
+# Text preprocessing and explanations
+nltk
+lime
+
+# Hugging Face: datasets and pre-trained models
+datasets
+huggingface_hub
+torch
+transformers>=4.56         # from_pretrained(..., dtype=...)
+sentence-transformers>=5.0
+tqdm
+
+# Jupyter kernel to run AI_Project.ipynb
+ipykernel
