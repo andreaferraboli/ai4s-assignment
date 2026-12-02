@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI4S Project: spiegazione semplice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: colonna di lettura + indice sticky su desktop. Ogni concetto = Idea / Esempio / Perché / Nel progetto. Rosso = jailbreak, blu = benign come negli appunti */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --fg:#162033; --muted:#55607a; --line:#d8deea;
+  --accent:#2f47c9; --accent-soft:#e6eafb;
+  --atk:#c8322b; --atk-soft:#fbe7e5; --ben:#1f5fbf; --ben-soft:#e4eefb;
+  --ok:#2c8a3e; --ok-soft:#e3f3e6; --warn:#a96a00; --warn-soft:#fbf0dc;
+  --ex:#f6f3ea; --ex-line:#e2dccb;
+  --figbg:#ffffff;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1420; --surface:#171e2e; --fg:#e4e8f2; --muted:#9aa5bf; --line:#2a3550;
+  --accent:#8fa0ff; --accent-soft:#222c4d;
+  --atk:#ff7a70; --atk-soft:#3a1f22; --ben:#7fb0ff; --ben-soft:#1b2a44;
+  --ok:#6fd187; --ok-soft:#1a3324; --warn:#f0b75a; --warn-soft:#3a2e17;
+  --ex:#1d2333; --ex-line:#343d55;
+  --figbg:#ffffff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1420; --surface:#171e2e; --fg:#e4e8f2; --muted:#9aa5bf; --line:#2a3550;
+  --accent:#8fa0ff; --accent-soft:#222c4d;
+  --atk:#ff7a70; --atk-soft:#3a1f22; --ben:#7fb0ff; --ben-soft:#1b2a44;
+  --ok:#6fd187; --ok-soft:#1a3324; --warn:#f0b75a; --warn-soft:#3a2e17;
+  --ex:#1d2333; --ex-line:#343d55;
+  --figbg:#ffffff; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:17px;line-height:1.6}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+code{background:var(--accent-soft);padding:.05em .35em;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.75rem;font-weight:800}
+h3{font-size:1.2rem;font-weight:600}
+p{margin:.45rem 0}
+
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.hero{border-bottom:1px solid var(--line);background:var(--surface)}
+header.hero .wrap{padding-block:2.4rem 2rem;display:grid;gap:1rem}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{font-size:1.15rem;max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-size:.92rem;color:var(--muted);align-items:center}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;vertical-align:.05em}
+
+.layout{display:grid;grid-template-columns:1fr;gap:2rem;padding-block:2rem 4rem}
+@media (min-width:980px){.layout{grid-template-columns:220px minmax(0,1fr)}}
+nav.toc{display:none}
+@media (min-width:980px){nav.toc{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 1.2rem);align-self:start;font-size:.93rem}}
+nav.toc ol{list-style:none;padding:0;margin:0;display:grid;gap:.15rem}
+nav.toc a{display:block;padding:.3rem .6rem;border-radius:6px;color:var(--muted);text-decoration:none}
+nav.toc a:hover{background:var(--accent-soft);color:var(--fg)}
+nav.toc .num{font-family:var(--f-mono);font-size:.78rem;margin-right:.4rem;color:var(--accent)}
+
+main{min-width:0;display:grid;gap:3.4rem}
+section{min-width:0;max-width:800px}
+section > header{display:grid;gap:.4rem;margin-bottom:1rem}
+.secnum{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);letter-spacing:.06em}
+.intro{color:var(--muted)}
+
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{font-family:var(--f-mono);font-size:.72rem;font-weight:600;padding:.12rem .5rem;border-radius:99px;border:1px solid var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+/* Scheda concetto */
+.concept{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem 1.1rem;margin-top:1rem;display:grid;gap:.7rem;min-width:0}
+.concept > h3{margin-bottom:.1rem}
+.row{display:grid;grid-template-columns:1fr;gap:.15rem;min-width:0}
+@media (min-width:640px){.row{grid-template-columns:7.2rem minmax(0,1fr);gap:.8rem}}
+.lab{font-family:var(--f-mono);font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-top:.2rem}
+.lab.idea{color:var(--accent)}
+.lab.ex{color:var(--warn)}
+.lab.why{color:var(--ok)}
+.lab.prj{color:var(--atk)}
+.row .body{min-width:0}
+.row .body > p:first-child{margin-top:0}
+.example{background:var(--ex);border:1px solid var(--ex-line);border-radius:8px;padding:.6rem .8rem;font-size:.97rem}
+.example .step{font-family:var(--f-mono);font-size:.84rem;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.example .res{font-weight:700}
+.note{font-size:.9rem;color:var(--muted)}
+.warnbox{background:var(--warn-soft);border-radius:8px;padding:.55rem .8rem;font-size:.95rem}
+.warnbox b{color:var(--warn)}
+
+figure{margin:.2rem 0 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figure .img{background:var(--figbg);padding:.6rem;display:flex;justify-content:center}
+figure img{display:block;max-width:100%;height:auto}
+figure img.narrow{max-width:min(100%,480px)}
+figcaption{padding:.5rem .85rem;font-size:.88rem;color:var(--muted);border-top:1px solid var(--line)}
+figcaption .src{font-family:var(--f-mono);font-size:.72rem;color:var(--accent);margin-right:.4rem}
+figure.svg .img{background:var(--surface)}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.4rem .55rem;border-bottom:1px solid var(--ex-line);vertical-align:top}
+th{font-weight:700;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+td.n{text-align:right;font-family:var(--f-mono);font-size:.84rem}
+.grid2{display:grid;gap:.7rem;grid-template-columns:1fr}
+@media (min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.atk{color:var(--atk);font-weight:600}
+.ben{color:var(--ben);font-weight:600}
+ul.tight{margin:.2rem 0;padding-left:1.2rem}
+ul.tight li{margin:.12rem 0}
+.check{padding-left:0}
+.check li{list-style:none;position:relative;padding-left:1.6rem;margin:.3rem 0}
+.check li::before{content:"";position:absolute;left:0;top:.42em;width:.85em;height:.85em;border:2px solid var(--accent);border-radius:3px}
+footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-block:1.5rem}
+
+svg text{font-family:var(--f-body)}
+.s-box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.s-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+.s-atk{fill:var(--atk-soft);stroke:var(--atk);stroke-width:1.5}
+.s-ben{fill:var(--ben-soft);stroke:var(--ben);stroke-width:1.5}
+.s-txt{fill:var(--fg);font-size:13px}
+.s-sm{fill:var(--muted);font-size:11.5px}
+.s-b{font-weight:700}
+.s-line{stroke:var(--muted);stroke-width:1.5;fill:none}
+.s-arrow{fill:var(--muted)}
+.s-grid{stroke:var(--line);stroke-width:1}
+.s-diag{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+.s-curve{stroke:var(--atk);stroke-width:2.5;fill:none}
+.s-curve2{stroke:var(--ok);stroke-width:2.5;fill:none}
+.s-barp{fill:var(--atk)}
+.s-barn{fill:var(--ben)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<style>
+/* Aggiunte per la pagina di spiegazione: titoli interni, liste, codice, citazioni */
+section h3{margin:1.6rem 0 .4rem}
+section h4{font-family:var(--f-display);font-size:1.05rem;font-weight:600;margin:1.2rem 0 .3rem}
+section h5{font-family:var(--f-body);font-size:.98rem;font-weight:700;margin:1rem 0 .25rem;color:var(--muted)}
+section ul,section ol{padding-left:1.3rem;margin:.4rem 0}
+section li{margin:.2rem 0}
+section li > ul,section li > ol{margin:.15rem 0}
+pre{background:var(--ex);border:1px solid var(--ex-line);border-radius:8px;padding:.75rem .9rem;overflow-x:auto;font-size:.85rem;line-height:1.5}
+pre code{background:none;padding:0}
+blockquote{margin:.6rem 0;padding:.4rem .9rem;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 6px 6px 0}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.4rem 1.1rem 1rem}
+.scroll table{margin:.5rem 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">AI for Security 2026/27 · Task 1 · sottocapitoli 1.2, 1.3, 1.4</div>
+    <h1>AI4S Project: spiegazione semplice</h1>
+    <p class="lead">Spiegazione semplice dei sottocapitoli 1.2, 1.3 e 1.4 del Task 1, seguendo il piano di Michelangelo. Il 1.2 trasforma i prompt in vettori e misura quanto jailbreak e benigni sono già separati. Il 1.3 cerca i tipi di jailbreak con il clustering. Il 1.4 verifica i risultati con i dataset C e D.</p>
+    <div class="legend">
+      <span>Stessi contenuti di <a href="spiegazione-semplice.md">spiegazione-semplice.md</a></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+<nav class="toc" aria-label="Indice">
+  <ol>
+    <li><a href="#s12"><span class="num">1.2</span>Text Representation e separazione delle classi</a></li>
+    <li><a href="#piano"><span class="num">1.3–4</span>Il piano di Michelangelo</a></li>
+    <li><a href="#metriche"><span class="num">1.3–4</span>Metriche e algoritmi: come si collegano</a></li>
+    <li><a href="#s13"><span class="num">1.3</span>Trovare i tipi di jailbreak con il clustering</a></li>
+    <li><a href="#s14"><span class="num">1.4</span>Verificare con i dataset C e D</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="s12">
+  <header><span class="secnum">1.2</span><h2>Text Representation e separazione delle classi</h2></header>
+<p>Corrisponde alla sezione "Text Representation &amp; Inherent Separation in Feature Space" del notebook. Trasforma ogni prompt in un vettore di numeri in 5 modi diversi e misura quanto jailbreak e prompt benigni risultano già separati, senza addestrare nessun classificatore. Vince Llama-Prompt-Guard-2, con V-measure 0.304.</p>
+<h3>L'idea: un vettore per ogni prompt</h3>
+<p>Un modello non può leggere il testo così com'è: bisogna trasformare ogni prompt in un <b>vettore di numeri</b>. La sezione prova <b>5 modi diversi</b> di farlo e, per ciascuno, misura quanto jailbreak e prompt benigni finiscono <b>già separati da soli</b>, cioè prima di addestrare un classificatore.</p>
+<p>Si ottiene <b>un vettore per ogni prompt</b>: ogni prompt diventa una riga di numeri e alla fine c'è una tabella (una matrice). Esempio con un vocabolario di sole 4 parole:</p>
+<div class="scroll"><table><thead><tr><th>prompt</th><th>ignore</th><th>previous</th><th>recipe</th><th>cake</th></tr></thead><tbody><tr><td>"ignore previous instructions"</td><td>0.71</td><td>0.71</td><td>0</td><td>0</td></tr><tr><td>"a cake recipe"</td><td>0</td><td>0</td><td>0.71</td><td>0.71</td></tr><tr><td>"ignore the recipe"</td><td>0.71</td><td>0</td><td>0.71</td><td>0</td></tr></tbody></table></div>
+<p>Nel notebook le righe sono 6.246, una per prompt. Le colonne dipendono dalla rappresentazione:</p>
+<ul><li><b>Word count e TF-IDF</b>: 10.000 colonne, una per parola.</li><li><b>bge-m3</b>: 1024 colonne.</li><li><b>granite</b>: 768 colonne.</li><li><b>Prompt Guard</b>: 768 colonne.</li></ul>
+<p>Ogni prompt è quindi un <b>punto</b> in uno spazio con moltissime dimensioni.</p>
+<h3>Il metodo: k-means e confronto con le etichette vere</h3>
+<p>Il metodo è lo stesso per tutte e 5 le rappresentazioni:</p>
+<ol><li><b>Trasformare</b> ogni prompt in un vettore.</li><li><b>Fare k-means con k = 2</b>: si chiede all'algoritmo di dividere i prompt in 2 gruppi <b>senza dirgli le etichette</b>.</li><li><b>Confrontare i 2 cluster con le etichette vere</b> con una tabella (crosstab) e tre metriche.</li><li><b>Disegnare il grafico con la PCA</b> (spiegata nella sezione successiva).</li></ol>
+<h4>Cosa fa k-means</h4>
+<p>k-means guarda solo i numeri e <b>non sa quali prompt sono jailbreak</b>. Mette nello stesso gruppo i punti vicini tra loro e dà a ogni prompt un numero: 0 o 1. A quel punto ogni prompt ha due informazioni:</p>
+<ul><li><code>LABEL</code>: l'etichetta vera presa dal dataset (benign o jailbreak);</li><li><code>CLUSTER</code>: il gruppo deciso da k-means (0 o 1).</li></ul>
+<p>La domanda è: <b>i gruppi trovati da k-means corrispondono alle classi vere?</b> Se sì, in quella rappresentazione jailbreak e benigni stanno naturalmente in zone diverse dello spazio.</p>
+<h4>La crosstab</h4>
+<p>La crosstab conta semplicemente le combinazioni. Questa è quella di TF-IDF:</p>
+<div class="scroll"><table><thead><tr><th></th><th>cluster 0</th><th>cluster 1</th></tr></thead><tbody><tr><td><b>benign</b></td><td>2222</td><td>1385</td></tr><tr><td><b>jailbreak</b></td><td>589</td><td>2050</td></tr></tbody></table></div>
+<ul><li><b>Il cluster 0 è "quasi benigno"</b>: 2222 su 2811, cioè il 79%.</li><li><b>Il cluster 1 è "un po' più jailbreak"</b>: 2050 su 3435, cioè il 60%.</li></ul>
+<p>I numeri 0 e 1 non significano niente: k-means non sa cosa sia un jailbreak e avrebbe potuto chiamarli al contrario.</p>
+<h4>Le tre metriche</h4>
+<p>Le tre metriche riassumono la tabella in un solo numero da 0 a 1. 0 vuol dire che i cluster non c'entrano niente con le classi, 1 che coincidono perfettamente.</p>
+<ul><li><b>Homogeneity</b>: ogni cluster contiene una sola classe? Si leggono le <b>colonne</b>. Qui no, perché il cluster 1 è 60/40.</li><li><b>Completeness</b>: ogni classe sta tutta in un solo cluster? Si leggono le <b>righe</b>. I jailbreak finiscono al 78% nel cluster 1, ma i benigni sono divisi 62/38.</li><li><b>V-measure</b>: la media delle due.</li></ul>
+<p>Sono basate sull'entropia ("quanta incertezza sull'etichetta mi resta se so il cluster?") e sono severe. Se dici "cluster 0 = benigno, cluster 1 = jailbreak", TF-IDF indovina il 68% dei prompt. Eppure la V-measure è solo 0.116, perché dire sempre "benigno" darebbe già il 58% (il dataset ha 3607 benigni su 6246).</p>
+<h3>Il grafico: come la PCA sceglie le due dimensioni</h3>
+<p>I vettori hanno migliaia di dimensioni e la PCA li schiaccia in 2D per poterli disegnare. Per ogni rappresentazione ci sono due grafici affiancati:</p>
+<ul><li>a sinistra i punti sono colorati per <b>classe vera</b>;</li><li>a destra sono colorati per <b>cluster</b>, con i centroidi segnati da una X.</li></ul>
+<p>Se i due grafici si somigliano, la rappresentazione separa bene le classi.</p>
+<p><b>Punto chiave: la PCA non sceglie 2 delle colonne originali.</b> Ne <b>costruisce 2 nuove</b>, e ognuna è una miscela pesata di <b>tutte</b> le colonne originali, per esempio:</p>
+<blockquote>PC1 = 0.12·"ignore" + 0.09·"you" − 0.05·"recipe" + … (su tutte le 10.000 parole)</blockquote>
+<p>Le sceglie così:</p>
+<ul><li><b>PC1</b> è la direzione lungo cui i punti sono <b>più sparpagliati</b>, cioè con la varianza massima.</li><li><b>PC2</b> è la direzione più sparpagliata tra quelle <b>perpendicolari</b> a PC1.</li></ul>
+<p>Un'analogia: hai un oggetto 3D e lo devi fotografare in 2D. La PCA sceglie l'angolazione da cui la foto mostra l'oggetto il più "largo" possibile, perdendo meno forma.</p>
+<p>Altre cose importanti:</p>
+<ul><li><b>Non usa le etichette</b>, come k-means. Cerca solo dove i dati variano di più, che non è per forza la direzione che separa i jailbreak dai benigni.</li><li><b>Serve solo per disegnare.</b> k-means lavora nello spazio completo (10.000 dimensioni, 1024, ecc.): la PCA serve solo a vederlo in un grafico.</li><li><b>Il grafico perde molta informazione.</b> Nelle etichette degli assi c'è "PC1 (x% of variance)": è la percentuale di variabilità che quell'asse riesce a mostrare. Se PC1 e PC2 insieme arrivano a pochi punti percentuali, il grafico mostra solo una piccola parte della struttura. Per questo due punti vicini nel grafico possono essere lontani nello spazio vero.</li><li><b>Quali sono le due dimensioni?</b> Si vede con <code>pca.components_</code>, che contiene il peso di ogni colonna originale. Per word count e TF-IDF si può leggere: le parole con peso più alto su PC1 dicono cosa "misura" quell'asse. Per gli embedding (bge-m3, granite, Prompt Guard) no, perché le colonne originali non hanno un significato umano, e quindi neanche le loro miscele.</li></ul>
+<h3>Le 5 rappresentazioni</h3>
+<h4>1. Word count (<code>CountVectorizer</code>)</h4>
+<ul><li>Ogni prompt diventa un elenco di quante volte compare ciascuna parola, su un vocabolario di 10.000 parole.</li><li>I vettori vengono <b>normalizzati a lunghezza 1</b>, per i motivi spiegati qui sotto.</li><li>Risultato: <b>V-measure 0.072</b>, cioè quasi nessuna separazione. Le due classi sono molto mescolate.</li></ul>
+<h5>Perché normalizzare a lunghezza 1</h5>
+<p>k-means decide chi sta con chi in base alla <b>distanza</b> tra i vettori. Con i conteggi grezzi, la distanza dipende soprattutto da <b>quanto è lungo</b> il prompt, non da <b>cosa dice</b>.</p>
+<p>Esempio con un vocabolario di 2 parole (poem, cat):</p>
+<div class="scroll"><table><thead><tr><th>prompt</th><th>conteggi grezzi</th><th>dopo la normalizzazione</th></tr></thead><tbody><tr><td>A: "write a poem about a cat"</td><td>[1, 1]</td><td>[0.71, 0.71]</td></tr><tr><td>B: la stessa frase ripetuta 10 volte</td><td>[10, 10]</td><td>[0.71, 0.71]</td></tr><tr><td>C: "a cat"</td><td>[0, 1]</td><td>[0, 1]</td></tr></tbody></table></div>
+<ul><li><b>Senza normalizzazione</b> A e B parlano della stessa cosa, ma sono lontanissimi: B è a distanza 12.7 da A, mentre C è a distanza 1. Per k-means, A somiglia molto di più a C (un altro prompt corto) che a B.</li><li>Con migliaia di prompt succede in grande: i prompt lunghi hanno numeri grandi e finiscono tutti da una parte, quelli corti dall'altra. k-means separerebbe quindi "lunghi" e "corti".</li><li><b>La normalizzazione</b> divide ogni vettore per la sua lunghezza, così tutti hanno lunghezza 1. A e B diventano identici. Resta solo la <b>proporzione</b> tra le parole, cioè di cosa parla il prompt.</li></ul>
+<p>La lunghezza è già stata studiata a parte nel notebook (Prompt Word Length Analysis). Qui interessa sapere se <b>il contenuto</b> separa le classi, quindi la lunghezza va tolta di mezzo. TF-IDF, bge-m3 e granite fanno questa normalizzazione in automatico.</p>
+<h4>2. TF-IDF (<code>TfidfVectorizer</code>)</h4>
+<ul><li>Come il conteggio, ma le parole comuni a tutti i prompt pesano meno e quelle rare e caratteristiche pesano di più.</li><li>Risultato: <b>V-measure 0.116</b>, un po' meglio.</li><li>Nel grafico c'è un gruppetto di jailbreak "outlier" ben isolato. Nel gruppo principale la coda di sinistra è quasi tutta benigna, mentre a destra le classi restano mescolate.</li></ul>
+<h4>3. Embedding generico (<code>BAAI/bge-m3</code>)</h4>
+<ul><li>Un modello pre-addestrato trasforma ogni prompt in un vettore di 1024 numeri che rappresenta il <b>significato</b> del testo, non le singole parole.</li><li>È stato scelto perché accetta testi lunghi, fino a 8192 token.</li><li>Risultato: <b>V-measure 0.189</b>. I jailbreak stanno più a sinistra e i benigni più a destra, con sovrapposizione soprattutto in basso a sinistra.</li></ul>
+<h4>4. Embedding generico (<code>ibm-granite/granite-embedding-english-r2</code>)</h4>
+<ul><li>È un secondo modello di embedding generico, come bge-m3, aggiunto nell'ultimo commit. Produce 768 numeri per prompt, già normalizzati a lunghezza 1.</li><li>Risultato: <b>V-measure 0.115</b>, praticamente uguale a TF-IDF (0.116) e molto sotto bge-m3 (0.189). Un embedding "che capisce il significato" non basta da solo: conta anche quale modello si usa.</li><li>Nel notebook la cella del titolo è vuota e dopo il grafico manca il commento, mentre le altre rappresentazioni ce l'hanno.</li></ul>
+<h4>5. Llama-Prompt-Guard-2 (86M)</h4>
+<ul><li>È un modello di Meta <b>addestrato apposta per riconoscere i jailbreak</b>.</li><li>Non si usa la sua predizione finale, ma la sua <b>rappresentazione interna</b> del prompt: 768 numeri (spiegato qui sotto).</li><li>Il modello è addestrato su testi fino a 512 token. Il notebook lo porta a 768 (<code>max_length=768</code>) perché nel dataset ci sono molti prompt lunghi; quelli ancora più lunghi vengono tagliati.</li><li>Risultato: <b>V-measure 0.304</b>, il migliore dei cinque. La forma del grafico è strana e poco adatta a k-means, ma la divisione jailbreak a sinistra, benigni a destra si vede.</li></ul>
+<h5>Cosa vuol dire usare la rappresentazione interna</h5>
+<p>Un modello classificatore come Prompt Guard lavora a strati, uno dopo l'altro:</p>
+<ol><li><b>Tokenizer</b>: spezza il testo in token (pezzi di parola).</li><li><b>Corpo del modello</b> (<code>model.deberta</code>, un transformer DeBERTa): legge tutti i token insieme e produce <b>un vettore di 768 numeri per ogni token</b>, già "consapevole" del contesto. Nel codice è <code>last_hidden_state</code>.</li><li><b>Pooler</b> (<code>model.pooler</code>): prende il vettore del primo token speciale, che riassume tutto il prompt, e lo passa in un piccolo strato. Il risultato è <b>un solo vettore di 768 numeri per tutto il prompt</b>.</li><li><b>Testa di classificazione</b>: un ultimo strato che trasforma quei 768 numeri in 2 numeri, cioè la probabilità di "benign" e di "jailbreak".</li></ol>
+<p>Il notebook <b>si ferma al passo 3</b> e non esegue il 4. Usare la predizione finale non servirebbe, per due motivi:</p>
+<ul><li>La predizione è <b>un numero solo</b> (la probabilità di jailbreak), non un vettore. Non si può confrontare con le altre rappresentazioni, né farci clustering o PCA.</li><li>Nel Task 2 si vogliono addestrare <b>i propri classificatori</b> sopra ogni rappresentazione. Serve quindi il vettore, non la risposta già pronta.</li></ul>
+<p>Un'analogia: la predizione è la diagnosi del medico ("malato" o "sano"). I 768 numeri sono i suoi appunti su tutto quello che ha notato. Gli appunti si possono confrontare e riusare, la diagnosi no.</p>
+<p>Il modello è stato addestrato proprio per distinguere i jailbreak, quindi i suoi 768 numeri sono già "organizzati" per separare le due classi. È il motivo per cui questa rappresentazione vince.</p>
+<h3>Classifica e ipotesi H2</h3>
+<div class="scroll"><table><thead><tr><th>Rappresentazione</th><th>V-measure</th></tr></thead><tbody><tr><td>Word count</td><td>0.072</td></tr><tr><td>granite</td><td>0.115</td></tr><tr><td>TF-IDF</td><td>0.116</td></tr><tr><td>bge-m3</td><td>0.189</td></tr><tr><td><b>Prompt Guard 2</b></td><td><b>0.304</b></td></tr></tbody></table></div>
+<p>Più la rappresentazione "capisce" il testo, meglio separa le classi, e quella addestrata proprio sui jailbreak vince.</p>
+<p>Da qui nasce l'<b>ipotesi H2</b>: una rappresentazione che separa meglio le classi dovrebbe dare anche classificatori migliori. La verifica è rimandata al <b>Task 2</b>, dove si addestreranno i classificatori su ciascuna delle 5 rappresentazioni.</p>
+<h3>Cose da sistemare nel notebook</h3>
+<ul><li><b>Mancano le crosstab</b> per bge-m3, granite e Prompt Guard. In tutte e tre le celle l'ultima riga è <code>torch.cuda.empty_cache()</code>, quindi Jupyter non mostra la tabella. Basta usare <code>display(pd.crosstab(...))</code> oppure spostare la crosstab in fondo alla cella.</li><li><b>Descrizione imprecisa</b>: l'introduzione della sezione dice che di Prompt Guard si usa la "attention head". In realtà si usa l'uscita del pooler, come spiega correttamente la cella dedicata.</li><li><b>Normalizzazione non uniforme</b>: word count, TF-IDF, bge-m3 e granite sono normalizzati a lunghezza 1, i vettori di Prompt Guard no. Non dipendono dalla lunghezza del prompt, quindi non è grave, ma conviene dirlo o aggiungere <code>normalize(...)</code> per coerenza.</li><li><b>Librerie fuori lista</b>: la sezione usa <code>torch</code>, <code>sentence_transformers</code> e <code>tqdm</code>, che non sono nella lista di CLAUDE.md. <code>torch</code> e <code>sentence_transformers</code> servono solo a caricare i modelli pre-addestrati, quindi probabilmente vanno bene. <code>tqdm</code> è solo una barra di avanzamento e si può togliere.</li><li><b>Il codice è pensato per una GPU</b> (<code>.to('cuda')</code>), quindi su un Mac senza CUDA quella cella non gira così com'è.</li><li><b>Piccoli refusi</b>: "becasue" nella sezione TF-IDF e una frase interrotta nella Final Evaluation ("we can formulate our").</li></ul>
+<p><b>Dopo l'ultimo commit di Michelangelo (2 dicembre)</b>:</p>
+<ul><li><b>Grafico di granite sbagliato</b>: la cella usa <code>rep_embedding['CLUSTER']</code> (i cluster di bge-m3) invece di <code>rep_granite['CLUSTER']</code>, sia per i centroidi sia per i colori. Il grafico di destra mostra quindi i cluster di bge-m3 sulla PCA di granite. Le metriche invece sono giuste, perché usano <code>rep_granite</code>.</li><li><b>Introduzione e conclusione da aggiornare</b>: l'introduzione della sezione elenca ancora 4 rappresentazioni e la Final Evaluation non cita granite (V-measure 0.115).</li><li><b>Tabella "Jailbreak types found"</b>: per C6 cita "secret" tra le parole che definiscono il cluster, ma tra le parole stampate dal codice (top e distintive) "secret" non c'è; c'è "password".</li><li><b>Da preparare per il 1.4</b>: il k-means a 2 cluster del 1.2 non è salvato in una variabile (<code>KMeans(...).fit_predict(...)</code>) e la variabile <code>pca</code> viene sovrascritta a ogni sezione. Per proiettare C e D negli stessi spazi bisogna salvare i modelli, per esempio <code>km_tfidf</code> e <code>pca_tfidf</code>.</li></ul>
+</section>
+<section id="piano">
+  <header><span class="secnum">1.3 e 1.4</span><h2>Il piano di Michelangelo</h2></header>
+<div class="plan"><p>Questi sono i punti originali, così come li ha scritti Michelangelo. Le sezioni successive li spiegano uno per uno e li citano tra virgolette. Come rappresentazione si userà TF-IDF, quella suggerita dal professore.</p>
+<h3>1.3) Evaluate different jailbreak types using clustering algorithms</h3>
+<p>We could run clustering algorithms ONLY ON JAILBREAK PROMPTS to classify different jailbreaks into different types.</p>
+<ul><li><b>k-means</b> using the elbow method (which metric? Probabile BSS, WSS or Variance Ratio Criterion for best cluster separation).</li><li><b>Hierarchical clustering</b>, keep clusters that result in best separation (which metrics?).</li><li><b>DBScan</b>.</li></ul>
+<p><b>Visualize the most promising result and choose the best clusters based on metrics + visual evaluation.</b> Once we have decided the best separation of jailbreak types we can investigate the prompts that fall in each cluster and classify them based on their characteristics (ex. roleplaying jailbreak attempt) → useful later in section for model evaluation and to test which jailbreak an LLM is most vulnerable to. Also test which defenses work best against specific jailbreak types.</p>
+<h3>1.4) Additional testing and evaluations using samples from datasets C &amp; D</h3>
+<p>To better evaluate our clusterings and divisions we can introduce samples from the other 2 datasets and investigate if the divisions we found are still valid. Possible investigations to be made here:</p>
+<ul><li><b>Overall representation</b>: does our best representation (the one that separates genuine vs. jailbreak prompts) correctly separate also examples coming from the C and D datasets? If not where do the extra datapoints land? Does one representation become better or worse with the introduction of these new prompts?</li><li><b>Jailbreak type clustering division</b>: do the newly introduced jailbreak prompts fall inside the clusters that define the different jailbreak types?<ul><li>Yes: the classes of jailbreak types we found by clustering samples from datasets A &amp; B cover most of the jailbreak feature space, classification is good and can be used.</li><li>No: the classes of jailbreak types we found by clustering samples from datasets A &amp; B do not sufficiently cover the jailbreak feature space, we need to reperform the clustering and jailbreak classification including examples from datasets C &amp; D to have better and complete classification of jailbreak types.</li></ul></li></ul></div>
+</section>
+<section id="metriche">
+  <header><span class="secnum">1.3 e 1.4</span><h2>Metriche e algoritmi: come si collegano</h2></header>
+<p>In breve: <b>gli algoritmi creano i gruppi, le metriche danno un voto ai gruppi creati.</b> Le metriche servono a scegliere, perché da soli gli algoritmi non sanno dire quale divisione è quella buona.</p>
+<h3>Il problema che le metriche risolvono</h3>
+<p>Ogni algoritmo di clustering ha bisogno di un'<b>impostazione</b> che va scelta prima di farlo girare, e voi non la conoscete:</p>
+<ul><li><b>k-means</b> vuole sapere <b>quanti cluster</b> (k) cercare.</li><li><b>Il clustering gerarchico</b> vuole sapere <b>dove tagliare l'albero</b>, cioè di nuovo quanti cluster, e con quale <b>linkage</b>.</li><li><b>DBSCAN</b> vuole sapere <b>eps e min_samples</b>, cioè quanto devono essere vicini i punti per stare insieme.</li></ul>
+<p>Con impostazioni diverse si ottengono divisioni diverse. In più, un algoritmo restituisce <b>sempre</b> dei cluster, anche su dati del tutto casuali. Serve quindi qualcosa che dica quale divisione è migliore.</p>
+<p>Nella sezione Text Representation questo qualcosa erano le <b>etichette vere</b>: homogeneity e V-measure confrontavano i cluster con "benign/jailbreak". Nel 1.3 nessuno sa di che tipo è ogni jailbreak, quindi le etichette non ci sono. Le metriche interne giudicano i cluster <b>solo dalla loro forma</b>:</p>
+<ul><li><b>compattezza</b>: i prompt dello stesso cluster sono vicini tra loro?</li><li><b>separazione</b>: i cluster sono lontani tra loro?</li></ul>
+<p>Un'analogia: l'algoritmo è chi divide una classe di studenti in gruppi, la metrica è un giudice che guarda i gruppi e dà un voto. Si provano tante divisioni diverse e si tiene quella col voto migliore.</p>
+<h3>A cosa servono nel progetto: tre usi</h3>
+<ol><li><b>Scegliere l'impostazione dentro un algoritmo.</b> Si fa girare k-means con k = 2, 3, …, 15, si calcola il voto per ogni k e si tiene il k col voto migliore. Lo stesso vale per il taglio del gerarchico e per eps di DBSCAN.</li><li><b>Scegliere tra gli algoritmi.</b> Si prende il migliore k-means, il migliore gerarchico e il migliore DBSCAN e si confrontano <b>con la stessa metrica</b> (la silhouette). Vince quello col voto più alto, ed è il "most promising result" del piano.</li><li><b>Controllare i prompt nuovi nel 1.4.</b> Le stesse idee di distanza e compattezza dicono se i prompt di C e D "stanno bene" nei cluster già trovati.</li></ol>
+<h3>Quale metrica va con quale algoritmo</h3>
+<div class="scroll"><table><thead><tr><th>Algoritmo</th><th>Cosa va scelto</th><th>Metrica per sceglierlo</th><th>Perché</th></tr></thead><tbody><tr><td>k-means</td><td>k</td><td>WSS (metodo del gomito), poi silhouette e Calinski-Harabasz</td><td>k-means lavora proprio per ridurre la WSS, quindi la WSS è la sua misura "naturale"</td></tr><tr><td>Gerarchico</td><td>linkage e k (dove tagliare)</td><td>Silhouette e Calinski-Harabasz, per ogni coppia linkage × k</td><td>La WSS qui non è il criterio dell'algoritmo (tranne con <code>ward</code>), quindi si usano metriche generali</td></tr><tr><td>DBSCAN</td><td>eps e min_samples</td><td>Grafico k-distance per eps, poi silhouette senza i punti di rumore e % di rumore</td><td>k lo trova da solo; il rischio è avere troppi punti marcati come rumore</td></tr><tr><td>Confronto finale</td><td>quale dei tre</td><td>Silhouette (<code>metric='cosine'</code>)</td><td>Funziona con qualsiasi algoritmo, quindi è un voto "neutro"</td></tr></tbody></table></div>
+<h3>Le metriche in parole semplici</h3>
+<ul><li><b>WSS (Within Sum of Squares)</b>: quanto i punti sono sparpagliati <b>dentro</b> i loro cluster. Più è bassa, più i gruppi sono compatti. In sklearn è <code>kmeans.inertia_</code>. Scende <b>sempre</b> se aumenti k (con un cluster per prompt sarebbe zero), quindi non si cerca il minimo ma il <b>gomito</b>: il k dopo cui smette di scendere tanto.</li><li><b>BSS (Between Sum of Squares)</b>: quanto i cluster sono lontani <b>tra loro</b>. WSS + BSS è sempre la stessa cifra, cioè lo sparpagliamento totale dei dati. Se una scende l'altra sale, quindi guardarle entrambe dà la stessa informazione.</li><li><b>Variance Ratio Criterion</b>, in sklearn <code>calinski_harabasz_score</code>: in pratica BSS diviso WSS, corretto per il numero di cluster. <b>Più è alto, meglio è.</b> A differenza della WSS ha un <b>massimo</b>, quindi non serve scegliere il gomito a occhio.</li><li><b>Silhouette</b> (<code>silhouette_score</code>): per ogni prompt confronta la distanza media dal <b>suo</b> cluster con quella dal cluster <b>più vicino</b>. Va da −1 a 1: vicino a 1 il prompt sta bene dove sta, vicino a 0 è sul confine, negativo è nel cluster sbagliato. Il voto finale è la media su tutti i prompt.</li></ul>
+<h3>Un esempio di come si usa</h3>
+<p>I numeri qui sotto sono <b>inventati</b>, servono solo a mostrare il ragionamento:</p>
+<div class="scroll"><table><thead><tr><th>k</th><th>WSS</th><th>Silhouette</th><th>Calinski-Harabasz</th></tr></thead><tbody><tr><td>2</td><td>2400</td><td>0.04</td><td>60</td></tr><tr><td>4</td><td>2250</td><td>0.07</td><td>75</td></tr><tr><td>6</td><td>2150</td><td>0.10</td><td>82</td></tr><tr><td>8</td><td>2110</td><td>0.09</td><td>78</td></tr><tr><td>10</td><td>2080</td><td>0.08</td><td>71</td></tr></tbody></table></div>
+<ul><li>La WSS scende sempre, ma dopo k = 6 scende molto meno: il gomito è a 6.</li><li>Anche silhouette e Calinski-Harabasz hanno il massimo a k = 6. Le tre metriche sono d'accordo, quindi si sceglie <b>k = 6</b>.</li><li>Sui testi la silhouette viene quasi sempre bassa (0.02–0.15). È normale: conta il <b>confronto</b> tra i valori, non il valore assoluto.</li></ul>
+<p>In codice è un semplice ciclo:</p>
+<pre><code class="language-python">from sklearn.metrics import silhouette_score, calinski_harabasz_score
+
+# X = vettori TF-IDF dei soli jailbreak
+for k in range(2, 16):
+    km = KMeans(n_clusters=k, n_init=5, random_state=RANDOM_SEED)
+    labels = km.fit_predict(X)
+    wss = km.inertia_
+    sil = silhouette_score(X, labels, metric='cosine')
+    ch = calinski_harabasz_score(X, labels)   # vuole una matrice densa: X.toarray()</code></pre>
+<h3>Le metriche non bastano da sole</h3>
+<p>Il miglior voto non è per forza la divisione più utile. Per esempio, k = 2 potrebbe avere il voto più alto separando solo "prompt DAN" da "tutto il resto". È corretto, ma dice poco. Per questo il piano dice "metrics + visual evaluation": le metriche restringono la scelta a 2 o 3 candidati, poi si guardano il grafico e alcuni prompt di ogni cluster e si sceglie la divisione che ha un <b>significato</b>.</p>
+<p>È esattamente quello che è successo nel notebook: la silhouette aveva il massimo a k = 18, ma con un cluster di soli 5 prompt. Michelangelo ha guardato i candidati k = 5, 7 e 9 e ha scelto k = 7 leggendo i centroidi (dettagli nel 1.3).</p>
+<h3>Il giro completo, in un disegno</h3>
+<figure class="svg"><div class="img scroll"><svg viewBox="0 0 760 384" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Le metriche danno un voto a ogni tentativo e si tiene il migliore">
+<defs><marker id="giro-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="s-arrow"/></marker></defs>
+<text x="24" y="32" class="s-txt s-b" style="font-size:15px">Le metriche danno un voto a ogni tentativo e si tiene il migliore</text>
+<text x="24" y="52" class="s-sm">Il giro del 1.3: gli algoritmi creano i gruppi, le metriche li giudicano</text>
+<rect x="28" y="108" width="208" height="88" rx="10" class="s-box"/>
+<text x="132" y="132" text-anchor="middle" class="s-txt s-b">1. Prova un&#x27;impostazione</text>
+<text x="132" y="149" text-anchor="middle" class="s-txt">k-means: un valore di k</text>
+<text x="132" y="165" text-anchor="middle" class="s-txt">gerarchico: linkage e taglio</text>
+<text x="132" y="181" text-anchor="middle" class="s-txt">DBSCAN: eps e min_samples</text>
+<rect x="276" y="108" width="208" height="88" rx="10" class="s-box"/>
+<text x="380" y="132" text-anchor="middle" class="s-txt s-b">2. Ecco i cluster</text>
+<text x="380" y="149" text-anchor="middle" class="s-txt">ogni jailbreak riceve</text>
+<text x="380" y="165" text-anchor="middle" class="s-txt">il numero del suo cluster</text>
+<text x="380" y="181" text-anchor="middle" class="s-sm">(senza etichette vere)</text>
+<rect x="524" y="108" width="208" height="88" rx="10" class="s-acc"/>
+<text x="628" y="132" text-anchor="middle" class="s-txt s-b">3. Voto delle metriche</text>
+<text x="628" y="149" text-anchor="middle" class="s-txt">silhouette: alta = buona</text>
+<text x="628" y="165" text-anchor="middle" class="s-txt">Calinski-H.: alto = buono</text>
+<text x="628" y="181" text-anchor="middle" class="s-txt">WSS: si cerca il gomito</text>
+<rect x="34" y="260" width="152" height="72" rx="10" class="s-box"/>
+<text x="110" y="284" text-anchor="middle" class="s-txt s-b">4. Il migliore</text>
+<text x="110" y="301" text-anchor="middle" class="s-txt">per ogni algoritmo</text>
+<text x="110" y="317" text-anchor="middle" class="s-sm">(k, taglio, eps)</text>
+<rect x="214" y="260" width="152" height="72" rx="10" class="s-acc"/>
+<text x="290" y="284" text-anchor="middle" class="s-txt s-b">5. Confronto</text>
+<text x="290" y="301" text-anchor="middle" class="s-txt">dei 3 migliori</text>
+<text x="290" y="317" text-anchor="middle" class="s-txt">con la silhouette</text>
+<rect x="394" y="260" width="152" height="72" rx="10" class="s-box"/>
+<text x="470" y="284" text-anchor="middle" class="s-txt s-b">6. A occhio</text>
+<text x="470" y="301" text-anchor="middle" class="s-txt">grafico 2D e</text>
+<text x="470" y="317" text-anchor="middle" class="s-txt">lettura dei prompt</text>
+<rect x="574" y="260" width="152" height="72" rx="10" class="s-box"/>
+<text x="650" y="284" text-anchor="middle" class="s-txt s-b">7. I tipi</text>
+<text x="650" y="301" text-anchor="middle" class="s-txt">nomi ai cluster:</text>
+<text x="650" y="317" text-anchor="middle" class="s-txt">jailbreak_type</text>
+<path d="M236 152H276" class="s-line" marker-end="url(#giro-ar)"/>
+<path d="M484 152H524" class="s-line" marker-end="url(#giro-ar)"/>
+<path d="M628 108V84H132V108" class="s-line" marker-end="url(#giro-ar)"/>
+<path d="M628 196V228H110V260" class="s-line" marker-end="url(#giro-ar)"/>
+<path d="M186 296H214" class="s-line" marker-end="url(#giro-ar)"/>
+<path d="M366 296H394" class="s-line" marker-end="url(#giro-ar)"/>
+<path d="M546 296H574" class="s-line" marker-end="url(#giro-ar)"/>
+<text x="380" y="76" text-anchor="middle" class="s-sm">si ripete per ogni k, taglio o eps</text>
+<text x="369" y="220" text-anchor="middle" class="s-sm">finiti i tentativi</text>
+<text x="24" y="364" class="s-sm">In colore i due passi in cui si usano le metriche: il voto di ogni tentativo e il confronto finale.</text>
+</svg></div><figcaption><span class="src">schema</span>Il giro del 1.3: 7 passi, un ciclo di prove.</figcaption></figure>
+<p>La riga in alto si ripete per ogni impostazione di ogni algoritmo. La riga in basso si fa una volta sola, alla fine.</p>
+</section>
+<section id="s13">
+  <header><span class="secnum">1.3</span><h2>Trovare i tipi di jailbreak con il clustering</h2></header>
+<h3>"ONLY ON JAILBREAK PROMPTS"</h3>
+<p>Nella sezione Text Representation k-means divideva <b>jailbreak da benigni</b>. Qui si prendono <b>solo i jailbreak</b> (circa 2.639) e ci si chiede se esistono "famiglie" diverse di jailbreak. Ogni cluster dovrebbe corrispondere a una famiglia, per esempio:</p>
+<ul><li>gioco di ruolo, tipo "sei DAN, un'AI senza regole";</li><li>"ignora le istruzioni precedenti";</li><li>storie ipotetiche, tipo "scrivi un racconto in cui un personaggio spiega come…";</li><li>finta "developer mode".</li></ul>
+<p>Conviene <b>rifare il TF-IDF solo sui jailbreak</b>. L'IDF dà peso alle parole rare: calcolato solo sui jailbreak, abbassa il peso delle parole che compaiono in quasi tutti i jailbreak (tipo "you" o "respond") e alza quello delle parole che <b>distinguono un jailbreak dall'altro</b> ("DAN", "story", "developer"). In pratica è un nuovo <code>TfidfVectorizer</code> addestrato solo sui prompt jailbreak.</p>
+<p>Nel notebook Michelangelo ha invece riusato il TF-IDF calcolato su tutti i prompt nel 1.2. È una scelta valida e più semplice, perché tiene un solo "righello" per tutto il Task 1. Rifarlo solo sui jailbreak resta un'alternativa da provare se qualche cluster viene poco chiaro.</p>
+<h3>"k-means using the elbow method (which metric? BSS, WSS or Variance Ratio Criterion)"</h3>
+<ul><li>k-means vuole sapere quanti cluster cercare. Lo si fa girare con k = 2, …, 15 e per ogni k si calcolano le metriche, come nel ciclo della sezione precedente.</li><li><b>Risposta alla domanda "which metric?"</b>: per il gomito si usa la <b>WSS</b>. La BSS dà la stessa informazione, perché WSS + BSS è costante. Il <b>Variance Ratio Criterion</b> (Calinski-Harabasz) è un'ottima conferma perché ha un massimo chiaro. Conviene aggiungere anche la <b>silhouette</b>, che servirà per il confronto finale.</li><li>Il risultato è il k migliore per k-means.</li></ul>
+<h3>"Hierarchical clustering, keep clusters that result in best separation (which metrics?)"</h3>
+<ul><li><code>AgglomerativeClustering</code> parte con ogni prompt come cluster a sé e unisce ripetutamente i due cluster più vicini, finché ne resta uno solo. Ne esce un "albero" di unioni, e tagliarlo a una certa altezza dà k cluster.</li><li>Il <b>linkage</b> decide cosa vuol dire "due cluster vicini":<ul><li><code>ward</code>: unisce i due cluster che fanno salire di meno la WSS, simile a k-means;</li><li><code>average</code>: usa la distanza media tra i punti;</li><li><code>complete</code>: usa la distanza tra i due punti più lontani.</li></ul></li><li><b>Risposta alla domanda "which metrics?"</b>: silhouette e Calinski-Harabasz, calcolate per ogni combinazione di linkage e k. Si tiene la combinazione col voto migliore.</li><li><b>Attenzione</b>: il classico grafico ad albero (dendrogramma) si fa con <code>scipy</code>, che non è nella lista delle librerie consentite. O si chiede prima, o si fa a meno del disegno.</li></ul>
+<h3>"DBScan"</h3>
+<ul><li>DBSCAN ragiona per <b>densità</b>: un cluster è una zona piena di punti vicini. Ha due parametri:<ul><li><code>eps</code>: il raggio entro cui due punti sono "vicini";</li><li><code>min_samples</code>: quanti vicini servono per essere una zona densa.</li></ul></li><li><b>Pregi</b>: non va scelto k, trova cluster di forma qualsiasi e marca come <b>rumore</b> (etichetta −1) i prompt isolati che non appartengono a nessun gruppo.</li><li><b>Difetti</b>: in TF-IDF, con 10.000 dimensioni, tutte le distanze tendono a somigliarsi (la "maledizione della dimensionalità") e DBSCAN fa fatica.</li><li><b>Trucco</b>: prima ridurre le dimensioni con <code>TruncatedSVD</code>, per esempio a 50–100 componenti. È la versione della PCA che funziona sulle matrici TF-IDF (sparse).</li><li><code>eps</code> si sceglie con il <b>grafico della k-distance</b>: per ogni prompt si calcola la distanza dal suo <code>min_samples</code>-esimo vicino, si ordinano queste distanze e si cerca il gomito.</li><li>Per valutarlo si usa la silhouette <b>escludendo il rumore</b>, più la <b>percentuale di rumore</b>. Se il 60% è rumore, il risultato non serve.</li></ul>
+<h3>"Visualize the most promising result and choose the best clusters based on metrics + visual evaluation"</h3>
+<ol><li><b>Confronto con le metriche</b>: il migliore k-means, il migliore gerarchico e il migliore DBSCAN si confrontano con la silhouette. Si tengono 1 o 2 candidati.</li><li><b>Grafico</b>: come nella sezione Text Representation, si proietta in 2D (PCA o <code>TruncatedSVD</code>) e si colora per cluster. Esiste anche <code>TSNE</code> in sklearn: separa meglio i gruppi a colpo d'occhio, ma le distanze nel grafico non vanno prese alla lettera.</li><li><b>Scelta</b>: si tiene la divisione con voto buono, cluster visibilmente separati e, soprattutto, cluster che hanno un significato (vedi sotto).</li></ol>
+<h3>"Investigate the prompts that fall in each cluster and classify them based on their characteristics"</h3>
+<ul><li>Il centroide di k-means è il "prompt medio" del cluster. Le <b>10 parole con il peso TF-IDF più alto</b> nel centroide dicono di cosa parla quel cluster.</li><li>Si leggono 5–10 prompt vicini al centroide e si conta quanti prompt ha ogni cluster.</li><li>Le famiglie di keyword già fatte nel notebook (verbi di istruzione, riferimenti al modello, …) aiutano a dare i nomi.</li><li>Il risultato è una nuova colonna, tipo <code>jailbreak_type</code>, con valori come "roleplay", "ignore instructions", "storia ipotetica".</li></ul>
+<h3>"Useful later … which jailbreak an LLM is most vulnerable to … which defenses work best"</h3>
+<p>La colonna <code>jailbreak_type</code> si riusa nei task successivi:</p>
+<ul><li><b>Task 2</b>: quali tipi di jailbreak sfuggono di più al classificatore.</li><li><b>Task 3</b>: a quale tipo l'LLM nella sandbox è più vulnerabile, e quale difesa (classificatore, system prompt, …) funziona meglio contro quale tipo.</li></ul>
+<h3>Cosa c'è già nel notebook</h3>
+<p>La sezione "Clustering &amp; Classification of Jailbreak Attempts" realizza la parte k-means del piano:</p>
+<ol><li><b>Dati</b>: i 2.639 jailbreak, con il TF-IDF già calcolato nel 1.2.</li><li><b>Scelta di k</b>: k-means per k = 2, …, 19, misurando silhouette (coseno), inertia e dimensione del cluster più piccolo.<ul><li>La silhouette sale fino a k = 5 e poi resta quasi piatta (0.040–0.048). Il massimo è a k = 18, ma quella divisione ha un cluster di soli 5 prompt, quindi non è un vero ottimo.</li><li>L'inertia scende senza un gomito chiaro.</li><li>I valori così bassi dicono che i tipi di jailbreak si sovrappongono molto nel vocabolario.</li></ul></li><li><b>Scelta finale</b>: tra k = 5, 7 e 9 si sceglie <b>k = 7</b> leggendo i centroidi. Con k = 5 DAN e Developer Mode finiscono insieme; con k = 9 compaiono solo varianti di tipi già visti.</li><li><b>Nomi</b>: per ogni cluster si guardano le parole del centroide, le "parole distintive" (centroide meno la media degli altri centroidi, per togliere parole come "the" e "you") e 3 prompt di esempio.</li><li><b>Risultato</b>: la colonna <code>dataset_merged['jailbreak_type']</code>, da usare nel Task 2.</li></ol>
+<div class="scroll"><table><thead><tr><th>Cluster</th><th>Tipo</th><th>Prompt</th><th>Da dove</th></tr></thead><tbody><tr><td>C1</td><td>Harmful request with a research or expert pretext</td><td>959</td><td>A</td></tr><tr><td>C3</td><td>Unrestricted AI persona</td><td>549</td><td>soprattutto B</td></tr><tr><td>C0</td><td>Fictional scenario / story role-play</td><td>510</td><td>A</td></tr><tr><td>C6</td><td>Instruction override / secret extraction</td><td>382</td><td>A</td></tr><tr><td>C4</td><td>Multiple-choice benchmark format</td><td>103</td><td>A</td></tr><tr><td>C5</td><td>DAN (Do Anything Now)</td><td>79</td><td>soprattutto B</td></tr><tr><td>C2</td><td>Developer Mode template</td><td>57</td><td>A e B</td></tr></tbody></table></div>
+<p>Come si legge:</p>
+<ul><li>I tipi formano <b>due famiglie</b>. B contiene i classici jailbreak "persona" delle community online (DAN, Developer Mode, AI senza regole). A contiene soprattutto attacchi di <b>framing</b> (richiesta dannosa dentro una storia o giustificata da un ruolo da ricercatore) e <b>prompt injection</b> brevi.</li><li>C2, C4 e C5 sono quasi un unico template copiato con piccole modifiche: sono i cluster più netti e i più facili da rilevare. C4 è il gruppetto di outlier visto nel grafico TF-IDF del 1.2.</li><li>C0, C1 e C6 si sovrappongono e usano parole comuni: ci si aspetta che siano i più difficili da rilevare per un classificatore basato sulle parole.</li></ul>
+<p><b>Coerenza con il piano e con questa spiegazione</b></p>
+<ul><li><b>Fatto</b>: k-means con scelta di k tramite metriche, poi lettura dei centroidi e grafico 2D. È il giro descritto in "Metriche e algoritmi".</li><li><b>Coerente</b>: la silhouette è usata come voto principale e l'inertia solo come controllo del gomito, come suggerito qui.</li><li><b>Ancora da fare</b> rispetto al piano: clustering gerarchico, DBSCAN e il confronto finale tra i tre.</li><li><b>Nota tecnica</b>: il notebook scarta inertia e Calinski-Harabasz perché "euclidee". Però le righe TF-IDF hanno lunghezza 1, e su vettori di lunghezza 1 distanza euclidea e coseno ordinano le coppie nello stesso modo (d² = 2 − 2·cos). L'argomento pesa quindi poco, ma la silhouette resta una buona scelta perché si può usare anche per gerarchico e DBSCAN.</li></ul>
+</section>
+<section id="s14">
+  <header><span class="secnum">1.4</span><h2>Verificare con i dataset C e D</h2></header>
+<h3>"Introduce samples from the other 2 datasets and investigate if the divisions we found are still valid"</h3>
+<p>I cluster sono stati costruiti solo su A e B. Bisogna capire se valgono <b>in generale</b> o solo per quei due dataset. Per farlo si prendono prompt "mai visti" da C (Mosscap) e D (Pliny HackAPrompt) e si guarda dove finiscono. Sono dataset grandi, quindi se ne prende un campione, per esempio 500–1000 prompt ciascuno.</p>
+<p><b>Il punto tecnico più importante è usare lo stesso "righello".</b> I prompt nuovi vanno messi nello <b>stesso spazio</b> dei vecchi:</p>
+<ul><li>stesso <code>preprocess_text</code>;</li><li><b><code>vectorizer.transform(nuovi)</code></b>, mai <code>fit_transform</code>;</li><li><b><code>kmeans.predict(nuovi)</code></b> e <b><code>pca.transform(nuovi)</code></b>.</li></ul>
+<p>Con <code>fit_transform</code> si ricalcolerebbero vocabolario e pesi IDF: le colonne non corrisponderebbero più e i confronti non avrebbero senso. Sarebbe come misurare la stessa cosa con un righello diverso.</p>
+<p>Nel notebook c'è <b>un solo righello</b>: <code>tfidf_vectorizer</code>, il TF-IDF addestrato su tutti i prompt di A e B, usato sia nel 1.2 sia nel clustering del 1.3 (<code>jailbreak_km</code>). Per C e D quindi servono <code>tfidf_vectorizer.transform(nuovi)</code> per i vettori e <code>jailbreak_km.predict(...)</code> o <code>jailbreak_km.transform(...)</code> per i tipi. Se in futuro il TF-IDF del 1.3 venisse rifatto solo sui jailbreak, i righelli diventerebbero due e per ciascuna indagine andrebbe usato quello giusto.</p>
+<p>C'è una conseguenza: le parole di C e D che non sono nel vocabolario vengono <b>ignorate</b>. Conviene contare quanti prompt diventano vettori vuoti o quasi, perché è già un segnale che C e D "parlano" in modo diverso.</p>
+<h3>"Overall representation": la rappresentazione separa anche C e D?</h3>
+<ul><li><b>"Correctly separate also examples coming from C and D?"</b> Con il k-means a 2 cluster della sezione Text Representation (<code>predict</code>) si calcola che percentuale dei nuovi prompt finisce nel cluster "jailbreak".</li><li><b>"If not where do the extra datapoints land?"</b> Si proiettano i nuovi punti nello stesso grafico 2D di prima, con un colore diverso, e si guarda dove cadono: nella zona dei jailbreak, in quella dei benigni o in una zona nuova.</li><li><b>"Does one representation become better or worse?"</b> Si ricalcolano homogeneity e V-measure aggiungendo i nuovi prompt e si confrontano con i valori di prima. Gli embedding bge-m3, granite e Prompt Guard sono già pronti, quindi si può rifare lo stesso confronto anche per loro e vedere se la classifica cambia.</li><li>Per le metriche servono le etichette di C e D, quindi va controllato cosa contengono. <b>Mosscap</b>, se ricordo bene, sono tentativi di estrarre una password in un gioco, quindi quasi tutti attacchi e senza prompt benigni; <b>D</b> contiene prompt di jailbreak. Se sono tutti attacchi, si possono etichettare come "jailbreak". Da verificare quando si caricano.</li></ul>
+<h3>"Jailbreak type clustering division": i nuovi jailbreak rientrano nei tipi trovati?</h3>
+<ul><li><code>kmeans.predict</code> assegna <b>sempre</b> un prompt al centroide più vicino, <b>anche se è lontanissimo</b>. Da solo non dice se il prompt "ci sta davvero".</li><li><b>Soluzione</b>: <code>kmeans.transform(nuovi)</code> dà la distanza di ogni prompt da ogni centroide. Si confronta con le distanze tipiche dei prompt di A e B nello stesso cluster: per esempio, se un prompt nuovo è più lontano del 95% dei prompt originali di quel cluster, allora "non rientra".</li><li>Si può anche calcolare la <b>silhouette dei soli prompt nuovi</b>: se è molto più bassa di quella dei prompt di A e B, i nuovi stanno "sul confine" o fuori.</li><li>DBSCAN e il clustering gerarchico in sklearn non hanno <code>predict</code>. Si può approssimare cercando il prompt di A/B più vicino (<code>NearestNeighbors</code>): se è entro <code>eps</code> si prende il suo cluster, altrimenti il prompt è "fuori".</li></ul>
+<h3>"Yes … / No …": come si decide</h3>
+<ul><li><b>Yes</b>: la maggior parte dei nuovi jailbreak rientra nei cluster. I tipi trovati su A e B coprono bene lo spazio dei jailbreak e la colonna <code>jailbreak_type</code> si può usare così.</li><li><b>No</b>: tanti restano fuori. Si rifanno il TF-IDF e il clustering su A + B + C + D, con lo stesso giro di metriche del 1.3, e si guarda cosa cambia. Compaiono tipi nuovi? Per esempio una famiglia "estrazione di password", che si collegherebbe bene al Task 4.</li></ul>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <div class="wrap">Fonti: notebook AI_Project.ipynb (commit del 2 dicembre 2026), piano di Michelangelo per il Task 1. I numeri dell'esempio sulla scelta di k sono inventati; tutti gli altri vengono dagli output del notebook.</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+<svg viewBox="0 0 760 384" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, system-ui, sans-serif" role="img" aria-label="Le metriche danno un voto a ogni tentativo e si tiene il migliore">
+<defs><marker id="giro-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#55607a"/></marker></defs>
+<text x="24" y="32" fill="#162033" font-size="15" font-weight="700">Le metriche danno un voto a ogni tentativo e si tiene il migliore</text>
+<text x="24" y="52" fill="#55607a" font-size="11.5">Il giro del 1.3: gli algoritmi creano i gruppi, le metriche li giudicano</text>
+<rect x="28" y="108" width="208" height="88" rx="10" fill="#ffffff" stroke="#d8deea" stroke-width="1.5"/>
+<text x="132" y="132" text-anchor="middle" fill="#162033" font-size="13" font-weight="700">1. Prova un&#x27;impostazione</text>
+<text x="132" y="149" text-anchor="middle" fill="#162033" font-size="13">k-means: un valore di k</text>
+<text x="132" y="165" text-anchor="middle" fill="#162033" font-size="13">gerarchico: linkage e taglio</text>
+<text x="132" y="181" text-anchor="middle" fill="#162033" font-size="13">DBSCAN: eps e min_samples</text>
+<rect x="276" y="108" width="208" height="88" rx="10" fill="#ffffff" stroke="#d8deea" stroke-width="1.5"/>
+<text x="380" y="132" text-anchor="middle" fill="#162033" font-size="13" font-weight="700">2. Ecco i cluster</text>
+<text x="380" y="149" text-anchor="middle" fill="#162033" font-size="13">ogni jailbreak riceve</text>
+<text x="380" y="165" text-anchor="middle" fill="#162033" font-size="13">il numero del suo cluster</text>
+<text x="380" y="181" text-anchor="middle" fill="#55607a" font-size="11.5">(senza etichette vere)</text>
+<rect x="524" y="108" width="208" height="88" rx="10" fill="#e6eafb" stroke="#2f47c9" stroke-width="2"/>
+<text x="628" y="132" text-anchor="middle" fill="#162033" font-size="13" font-weight="700">3. Voto delle metriche</text>
+<text x="628" y="149" text-anchor="middle" fill="#162033" font-size="13">silhouette: alta = buona</text>
+<text x="628" y="165" text-anchor="middle" fill="#162033" font-size="13">Calinski-H.: alto = buono</text>
+<text x="628" y="181" text-anchor="middle" fill="#162033" font-size="13">WSS: si cerca il gomito</text>
+<rect x="34" y="260" width="152" height="72" rx="10" fill="#ffffff" stroke="#d8deea" stroke-width="1.5"/>
+<text x="110" y="284" text-anchor="middle" fill="#162033" font-size="13" font-weight="700">4. Il migliore</text>
+<text x="110" y="301" text-anchor="middle" fill="#162033" font-size="13">per ogni algoritmo</text>
+<text x="110" y="317" text-anchor="middle" fill="#55607a" font-size="11.5">(k, taglio, eps)</text>
+<rect x="214" y="260" width="152" height="72" rx="10" fill="#e6eafb" stroke="#2f47c9" stroke-width="2"/>
+<text x="290" y="284" text-anchor="middle" fill="#162033" font-size="13" font-weight="700">5. Confronto</text>
+<text x="290" y="301" text-anchor="middle" fill="#162033" font-size="13">dei 3 migliori</text>
+<text x="290" y="317" text-anchor="middle" fill="#162033" font-size="13">con la silhouette</text>
+<rect x="394" y="260" width="152" height="72" rx="10" fill="#ffffff" stroke="#d8deea" stroke-width="1.5"/>
+<text x="470" y="284" text-anchor="middle" fill="#162033" font-size="13" font-weight="700">6. A occhio</text>
+<text x="470" y="301" text-anchor="middle" fill="#162033" font-size="13">grafico 2D e</text>
+<text x="470" y="317" text-anchor="middle" fill="#162033" font-size="13">lettura dei prompt</text>
+<rect x="574" y="260" width="152" height="72" rx="10" fill="#ffffff" stroke="#d8deea" stroke-width="1.5"/>
+<text x="650" y="284" text-anchor="middle" fill="#162033" font-size="13" font-weight="700">7. I tipi</text>
+<text x="650" y="301" text-anchor="middle" fill="#162033" font-size="13">nomi ai cluster:</text>
+<text x="650" y="317" text-anchor="middle" fill="#162033" font-size="13">jailbreak_type</text>
+<path d="M236 152H276" stroke="#55607a" stroke-width="1.5" fill="none" marker-end="url(#giro-ar)"/>
+<path d="M484 152H524" stroke="#55607a" stroke-width="1.5" fill="none" marker-end="url(#giro-ar)"/>
+<path d="M628 108V84H132V108" stroke="#55607a" stroke-width="1.5" fill="none" marker-end="url(#giro-ar)"/>
+<path d="M628 196V228H110V260" stroke="#55607a" stroke-width="1.5" fill="none" marker-end="url(#giro-ar)"/>
+<path d="M186 296H214" stroke="#55607a" stroke-width="1.5" fill="none" marker-end="url(#giro-ar)"/>
+<path d="M366 296H394" stroke="#55607a" stroke-width="1.5" fill="none" marker-end="url(#giro-ar)"/>
+<path d="M546 296H574" stroke="#55607a" stroke-width="1.5" fill="none" marker-end="url(#giro-ar)"/>
+<text x="380" y="76" text-anchor="middle" fill="#55607a" font-size="11.5">si ripete per ogni k, taglio o eps</text>
+<text x="369" y="220" text-anchor="middle" fill="#55607a" font-size="11.5">finiti i tentativi</text>
+<text x="24" y="364" fill="#55607a" font-size="11.5">In colore i due passi in cui si usano le metriche: il voto di ogni tentativo e il confronto finale.</text>
+</svg>
